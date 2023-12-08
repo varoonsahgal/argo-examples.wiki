@@ -1,5 +1,9 @@
+First off, you will need to fork this repository: 
 
-First run these commands here: 
+https://github.com/devopsjourney1/argo-examples
+
+
+Then run these commands here in a terminal (ensure that you have Docker and k8s up and running): 
 
 
 kubectl create namespace argocd
