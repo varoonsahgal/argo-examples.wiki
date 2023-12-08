@@ -115,5 +115,10 @@ we have 2 options:
 
 1. Do it in Github
 
+Let’s use the 2nd option in the Argo UI:
+
+2. Click on History, find the last Revision -> 3 dots on the right -> Rollback.  Hit OK to the message…
+
+
 
 
