@@ -1,9 +1,9 @@
-why do we have namespaces??
 
-First these commands here: 
+First run these commands here: 
 
 
 kubectl create namespace argocd
+
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 
 
