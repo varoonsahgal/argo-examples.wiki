@@ -122,3 +122,18 @@ Let’s use the 2nd option in the Argo UI:
 
 
 
+
+Go ahead and turn auto-sync back on and you will see it then goes back to 2 pods since that is what you have defined in github.
+****
+
+Let’s create a new application using Kustomize now.
+
+Go to the new app option and then call it kustom-app-dev
+
+Then, go with project name of default, sync policy of automatic and then for source, for the repository name use the same repository - argo-examples, then for path choose overlays:
+
+
+<img width="997" alt="Screenshot 2023-12-08 at 8 09 56 AM" src="https://github.com/varoonsahgal/argo-examples/assets/25653204/15066eb2-1983-42d8-9ef5-cb04b2ffb335">
+
+Then, put in namespace of dev and have it auto-sync the namespace as well.  You can leave the Kustomize options alone.
+
