@@ -5,11 +5,11 @@ https://github.com/devopsjourney1/argo-examples
 
 Then run these commands here in a terminal (ensure that you have Docker and k8s up and running): 
 
-
+```bash
 kubectl create namespace argocd
 
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-
+```
 
 To access ArgoCD, we have to do a port forwarding to the GUI…and to access the GUI, we will connect to service/argocd-server
 
@@ -23,14 +23,17 @@ Bypass the certificate error in your browser
 
 Log in to Argo CD tool - default user name is admin 
 
-But you will have a different password, to get that you will have to pull the secret like so, it will decode it with base64 as well
+But you will have a different password, to get that you will have to pull the secret like so, it will decode it with base64 as well.
 
+Then run:
 
+```
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+```
 
 Ignore the % sign at the end if you see on in the pwd.  Also, try Firefox if Chrome is complaining too much!
 
-now let’s deploy our first app here to understand Argo CD better!
+Now let’s deploy our first app here to understand Argo CD better!
 
 
 we have 2 apps - one deployed using helm and another using kustomize
