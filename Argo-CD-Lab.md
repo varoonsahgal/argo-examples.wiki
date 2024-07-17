@@ -13,8 +13,9 @@ kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/st
 
 To access ArgoCD, we have to do a port forwarding to the GUI…and to access the GUI, we will connect to service/argocd-server
 
+```
 kubectl port-forward service/argocd-server -n argocd 8080:443
-
+```
 
 Go to localhost:8080
 
@@ -94,8 +95,9 @@ to access the app you can do the same port forwarding command:
 
 
 
-
+```
 kubectl port-forward service/myhelmapp 8888:80 -n dev
+```
 
 Then, go to localhost:8888 to see the application running
 
@@ -127,11 +129,9 @@ Let’s use the 2nd option in the Argo UI:
 2. Click on History, find the last Revision -> 3 dots on the right -> Rollback.  Hit OK to the message…
 
 
-
-
-
 Go ahead and turn auto-sync back on and you will see it then goes back to 2 pods since that is what you have defined in github.
 ****
+# Adding Kustomize
 
 Let’s create a new application using Kustomize now.
 
