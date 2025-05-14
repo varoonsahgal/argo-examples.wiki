@@ -1,148 +1,184 @@
-First off, you will need to fork this repository: 
 
-https://github.com/devopsjourney1/argo-examples
+# 🚀 Argo CD Quickstart Guide
 
+This guide walks you through setting up Argo CD and deploying your first apps using Helm and Kustomize.
 
-Then run these commands here in a terminal (ensure that you have Docker and k8s up and running): 
+---
+
+## 1️⃣ Fork the Repository
+
+Start by forking the Argo examples repo:
+
+👉 [https://github.com/devopsjourney1/argo-examples](https://github.com/devopsjourney1/argo-examples)
+
+---
+
+## 2️⃣ Install Argo CD on Kubernetes
+
+Make sure Docker and Kubernetes (e.g., via Docker Desktop or Minikube) are up and running.
+
+Then run the following commands in your terminal:
 
 ```bash
+# Create Argo CD namespace
 kubectl create namespace argocd
 
+# Install Argo CD
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 
+# Create a dev namespace for your app
 kubectl create namespace dev
 ```
 
-To access ArgoCD, we have to do a port forwarding to the GUI…and to access the GUI, we will connect to service/argocd-server
+---
 
-```
+## 3️⃣ Access the Argo CD Web UI
+
+Argo CD runs as a service inside the cluster. To access it:
+
+```bash
 kubectl port-forward service/argocd-server -n argocd 8080:443
 ```
 
-Go to localhost:8080
+Then open your browser and go to:
+👉 [http://localhost:8080/](http://localhost:8080)
 
-Bypass the certificate error in your browser
+You may need to **bypass a certificate warning** (especially in Chrome; Firefox handles this more gracefully).
 
+---
 
-Log in to Argo CD tool - default user name is admin 
+## 4️⃣ Login to Argo CD
 
-But you will have a different password, to get that you will have to pull the secret like so, it will decode it with base64 as well.
+* **Username:** `admin`
+* **Password:** Run this to retrieve and decode the initial password:
 
-Then run:
-
-```
+```bash
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
 ```
 
-Ignore the % sign at the end if you see on in the pwd.  Also, try Firefox if Chrome is complaining too much!
+📌 Ignore the `%` symbol if it appears at the end of the password.
 
-Now let’s deploy our first app here to understand Argo CD better!
+---
 
+## 5️⃣ Deploy Your First App (Helm)
 
-we have 2 apps - one deployed using helm and another using kustomize
+We’ll deploy a Helm-based app first.
 
-Then do new App-> for name call it helm-webapp-dev
+### Steps in the Argo CD UI:
 
-helm-webapp-dev
+1. Click **"New App"**.
+2. **Name:** `helm-webapp-dev`
+3. **Project:** `default`
+4. **Sync Policy:** Select **Manual** (recommended for first-time setup).
+5. **Auto-create namespace:** ✅ (check this to create the namespace automatically)
+6. **Repository URL:** Your forked GitHub repo
+7. **Path:** `helm-webapp`
+8. **Cluster URL:** Use the suggested default (in-cluster)
+9. **Namespace:** `dev`
+10. **Values file:** `values-dev.yaml`
 
-Project name - just select default
+You should see that Argo CD detects this as a **Helm deployment**.
 
-Then for Sync Policy either manual or automatic
+Click **Create**.
 
-If you select manual argo cd will detect the changes in your github repository, but will not apply them to your k8s cluster.  So you would need to go into argo cd and hit the sync button before your changes come into effect
+---
 
-Automatic - you do NOT need to sync manually, Argo will pull and apply your changes from git to the k8s. cluster
+## 6️⃣ Sync the Application
 
-Most companies starting with Argo go with automatic for their dev environments and manual for their production env (to minimize risk initially until they’re comfortable with Argo CD)
+After creation, the app will show as **OutOfSync** (because Sync is manual). To apply it:
 
+1. Click **"Sync"**
+2. Then click **"Synchronize"**
 
-We will start with Manual
+You’ll now see a **graphical view** of the app, including services, replica sets, deployments, and pods.
 
-Sync Options, just select Auto-create namespace which will create a namespace if it doesnt already exist in your cluster…
+You can verify in the terminal:
 
-For source->repository URL,  put in your fork of the repository
-
-Then for path select helm-webapp (that is in the repo)
-
-Then for destination, put in the auto-suggestion:
-
-<img width="649" alt="Screenshot 2023-12-08 at 7 09 38 AM" src="https://github.com/varoonsahgal/argo-examples/assets/25653204/eb45303f-fe4d-4135-b041-004df3876853">
-
-￼
-
-It’s Pretty common for a single installation of ArgoCD to control deployment to multiple k8s clusters…
-
-then select dev for namespace
-
-
-Underneath you will see it’s detected this as a helm deployment
-
-For values file, put in values-dev.yaml - this just takes out a custom header and outputs to the user…
-
-Then, go ahead and hit create up top.
-
-
-
-Now, it will say OUt of Sync, because even though Argo CD can see our application files in github, it does not see this application in the K8s cluster itself.
-
-This is b/c we set it to manual syncing.  So, you just need to hit the Sync button and then hit Synchronize
-
-
-You can then see a grahpical representation of the application - you can see the service, replicaseet, deployement and pods…
-
-
-Then if you do a kubectl get all -n dev in your terminal you can see everything we just created from ArgoCD and Helm
-
-to access the app you can do the same port forwarding command:
-
-
-
+```bash
+kubectl get all -n dev
 ```
+
+---
+
+## 7️⃣ Access the Deployed App
+
+```bash
 kubectl port-forward service/myhelmapp 8888:80 -n dev
 ```
 
-Then, go to localhost:8888 to see the application running
+Then visit:
+👉 [http://localhost:8888/](http://localhost:8888)
 
+---
 
-Let’s turn on auto-sync now in Argo and make a change to our app and then see how Argo automatically picks up the change…
+## 8️⃣ Enable Auto-Sync and Trigger a Change
 
+### Enable Auto-Sync:
 
-Go to your Argo app -> Details -> enable Auto-sync:
+1. In the Argo CD UI, go to your app
+2. Click **App Details → Enable Auto-Sync**
 
+### Now Make a Change:
 
-￼
-<img width="585" alt="Screenshot 2023-12-08 at 7 09 13 AM" src="https://github.com/varoonsahgal/argo-examples/assets/25653204/6c320047-8752-457e-9758-eb67a6aee3f5">
+1. In GitHub, open `values-dev.yaml`
+2. Change `replicaCount` from `5` to `2`
+3. Commit the change
 
+Go back to Argo CD and refresh — you should now see the pod count automatically drop to 2!
 
+---
 
-Then, in values-dev.yaml in the github app, change the replicas from 5 to 2…commit to github
+## 9️⃣ Roll Back a Change
 
-Go back to Argo CD webpage, hit refresh in the app and then you should see that Argo CD will ensure that you only have 2 pods now!
+Want to revert to 5 pods?
 
+You have 2 options:
 
-What if we want to rollback to our old config where we had 5 pods?
+### Option 1: Revert in Git
 
-we have 2 options: 
+Just undo the commit or change `replicaCount` back to `5` and push.
 
-1. Do it in Github
+### Option 2: Use Argo CD UI
 
-Let’s use the 2nd option in the Argo UI:
+1. Click **History**
+2. Find the previous revision
+3. Click the **3-dot menu → Rollback**
+4. Confirm the action
 
-2. Click on History, find the last Revision -> 3 dots on the right -> Rollback.  Hit OK to the message…
+---
 
+## 🔁 Argo CD Will Reconcile to Git
 
-Go ahead and turn auto-sync back on and you will see it then goes back to 2 pods since that is what you have defined in github.
-****
-# Adding Kustomize
+If Auto-Sync is ON and Git says `replicas: 2`, Argo CD will eventually bring the cluster **back** to 2 pods — Git is the source of truth.
 
-Let’s create a new application using Kustomize now.
+---
 
-Go to the new app option and then call it kustom-app-dev
+# 🎯 Deploy Another App (Kustomize)
 
-Then, go with project name of default, sync policy of automatic and then for source, for the repository name use the same repository - argo-examples, then for path choose overlays:
+Let’s now deploy using **Kustomize**.
 
+### Steps:
 
-<img width="997" alt="Screenshot 2023-12-08 at 8 09 56 AM" src="https://github.com/varoonsahgal/argo-examples/assets/25653204/15066eb2-1983-42d8-9ef5-cb04b2ffb335">
+1. Click **"New App"**
+2. **Name:** `kustom-app-dev`
+3. **Project:** `default`
+4. **Sync Policy:** **Automatic**
+5. **Repository URL:** Your fork of the same repo
+6. **Path:** `overlays`
+7. **Cluster URL:** Use the default suggestion
+8. **Namespace:** `dev`
+9. **Auto-create namespace:** ✅ (check this)
+10. **Leave Kustomize options as-is**
 
-Then, put in namespace of dev and have it auto-sync the namespace as well.  You can leave the Kustomize options alone.
+Then click **Create**.
+
+You now have two apps deployed using Argo CD — one via Helm, and one via Kustomize!
+
+---
+
+## 🧠 Final Notes
+
+* ✅ Argo CD is ideal for managing multiple environments (dev, staging, prod)
+* 🔐 Most teams start with **auto-sync in dev** and **manual sync in prod**
+* 🛠 Git is your source of truth — no more manual `kubectl apply`!
 
