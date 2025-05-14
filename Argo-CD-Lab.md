@@ -9,6 +9,8 @@ Then run these commands here in a terminal (ensure that you have Docker and k8s 
 kubectl create namespace argocd
 
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+
+kubectl create namespace dev
 ```
 
 To access ArgoCD, we have to do a port forwarding to the GUI…and to access the GUI, we will connect to service/argocd-server
